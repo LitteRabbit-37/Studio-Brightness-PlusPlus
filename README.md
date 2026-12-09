@@ -135,6 +135,18 @@ That community package is not bundled with or recommended by this app yet. Its c
 
 Once a sensor driver is in place the app picks it up on its own: ambient light moves from the Sensor API to the display's sensor, and "Automatic Rotate" starts working. Rotation only ever reacts to a physical move of the panel; the app never changes your orientation at startup. Everything known about the interfaces is in `docs/hid-map.md`, and `tools/hidprobe` is the read-only diagnostic used to map them, attached to each release as `hid_probe.exe`.
 
+## HDR
+
+When Windows HDR is on, Windows controls the display's brightness and the app can't change it. Boot Camp has the same limit. The app shows a note instead of the slider. Use the "SDR content brightness" slider in Windows Settings, System, Display, HDR.
+
+**HDR won't turn on with an NVIDIA GPU?** Thanks to @mike-to-spec (issue #11), this registry setting fixes it on some drivers:
+
+1. As administrator, open `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}`.
+2. Find the numbered subkey whose `DriverDesc` is your NVIDIA GPU, and export it as a backup.
+3. Add a DWORD named `DISABLE_NATIVE_DISPLAYID2X_SUPPORT` set to `1`, then restart Windows.
+
+Delete the value and restart to undo it.
+
 ## Building
 
 ### Prerequisites
@@ -184,6 +196,7 @@ The output is `bin\studio-brightness-plusplus-x.y.z.msi`. Releases are produced 
 - Only tested with the Apple Studio Display and Apple Pro Display XDR. Other Apple monitors may work via generic fallback.
 - Color control is limited to switching between the display's built-in Apple Reference Mode presets. The app does not set an arbitrary color temperature or white point. True Tone is read only: the app gets the ambient colour temperature from the sensor, but writing the display's white point is not decoded yet.
 - Screen rotation and direct ambient light readings need a sensor driver, see Display sensors.
+- Brightness can't be changed while Windows HDR is on.
 
 ---
 
